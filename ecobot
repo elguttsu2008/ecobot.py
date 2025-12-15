@@ -1,0 +1,102 @@
+import discord
+from discord.ext import commands
+import random
+
+intents = discord.Intents.default()
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+dicas_ecologicas = [
+    "🌱 Use garrafas reutilizáveis em vez de plástico descartável.",
+    "♻️ Separe o lixo reciclável do orgânico.",
+    "🚶‍♂️ Prefira caminhar ou andar de bicicleta quando possível.",
+    "💡 Apague as luzes quando não estiver usando.",
+    "🛍️ Leve sua própria sacola ao fazer compras."
+]
+
+@bot.event
+async def on_ready():
+    print("EcoBot está online!")
+
+@bot.command()
+async def eco(ctx):
+    dica = random.choice(dicas_ecologicas)
+    await ctx.send(dica)
+
+@bot.command()
+async def poluicao(ctx):
+    await ctx.send(
+        "A poluição acontece quando substâncias nocivas são liberadas no meio ambiente, "
+        "prejudicando a natureza, os animais e os seres humanos."
+    )
+
+@bot.command()
+async def ajuda(ctx):
+    await ctx.send(
+        "**Comandos disponíveis:**\n"
+        "`!eco` - Receba uma dica ecológica 🌍\n"
+        "`!poluicao` - O que é poluição?\n"
+        "`!ajuda` - Ver comandos"
+    )
+
+bot.run("SEU_TOKEN_AQUI")
+
+quiz_perguntas = [
+    {
+        "pergunta": "Qual material demora mais para se decompor na natureza?",
+        "opcoes": "A) Papel\nB) Vidro\nC) Casca de banana",
+        "resposta": "B"
+    },
+    {
+        "pergunta": "Qual dessas atitudes ajuda o meio ambiente?",
+        "opcoes": "A) Jogar lixo no chão\nB) Usar sacolas reutilizáveis\nC) Desperdiçar água",
+        "resposta": "B"
+    },
+    {
+        "pergunta": "O que significa reciclar?",
+        "opcoes": "A) Jogar fora\nB) Reutilizar materiais\nC) Queimar lixo",
+        "resposta": "B"
+    }
+]
+
+@bot.command()
+async def quizeco(ctx):
+    pergunta = random.choice(quiz_perguntas)
+
+    await ctx.send(
+        f"🌍 **QUIZ ECOLÓGICO** 🌍\n\n"
+        f"{pergunta['pergunta']}\n\n"
+        f"{pergunta['opcoes']}\n\n"
+        f"Responda com **A**, **B** ou **C**"
+    )
+
+    def check(m):
+        return (
+            m.author == ctx.author and
+            m.channel == ctx.channel and
+            m.content.upper() in ["A", "B", "C"]
+        )
+
+    try:
+        resposta_usuario = await bot.wait_for("message", timeout=15.0, check=check)
+
+        if resposta_usuario.content.upper() == pergunta["resposta"]:
+            await ctx.send("✅ **Resposta correta! Parabéns, eco-herói! 🌱**")
+        else:
+            await ctx.send(
+                f"❌ **Resposta errada!**\n"
+                f"A resposta correta era **{pergunta['resposta']}**."
+            )
+
+    except:
+        await ctx.send("⏰ Tempo esgotado! Tente novamente com `!quizeco`.")
+
+@bot.command()
+async def ajuda(ctx):
+    await ctx.send(
+        "**🌱 Comandos do EcoBot 🌱**\n"
+        "`!eco` - Receba uma dica ecológica\n"
+        "`!poluicao` - O que é poluição?\n"
+        "`!quizeco` - Participe do quiz ecológico 🎯\n"
+        "`!ajuda` - Ver comandos"
+    )
+
